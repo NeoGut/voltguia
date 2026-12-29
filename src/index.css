@@ -1,0 +1,226 @@
+@import "tailwindcss";
+
+/* VoltGuia Design System — Industrial Field Instrument Aesthetic
+ * High-contrast dark mode default for low-light electrical rooms
+ * Clean daylight mode optional for outdoor work
+ */
+
+:root {
+  --bg-canvas: #0b0f14;
+  --bg-surface: #121821;
+  --bg-surface-2: #19222f;
+  --bg-surface-3: #222e3f;
+  --border-subtle: #243040;
+  --border-strong: #37475e;
+  --text-primary: #f1f5f9;
+  --text-secondary: #9fb0c6;
+  --text-muted: #70829a;
+  --accent: #f59e0b;
+  --accent-strong: #d97706;
+  --accent-soft: rgba(245, 158, 11, 0.14);
+  --accent-text: #fbbf24;
+  --ok: #22c55e;
+  --ok-soft: rgba(34, 197, 94, 0.14);
+  --warn: #f59e0b;
+  --warn-soft: rgba(245, 158, 11, 0.14);
+  --danger: #ef4444;
+  --danger-soft: rgba(239, 68, 68, 0.15);
+  --info: #38bdf8;
+  --info-soft: rgba(56, 189, 248, 0.14);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 8px 24px rgba(0, 0, 0, 0.28);
+  color-scheme: dark;
+}
+
+html.light {
+  --bg-canvas: #eef2f6;
+  --bg-surface: #ffffff;
+  --bg-surface-2: #f4f7fa;
+  --bg-surface-3: #e4eaf1;
+  --border-subtle: #d3dce6;
+  --border-strong: #a7b6c8;
+  --text-primary: #0f172a;
+  --text-secondary: #3b4b61;
+  --text-muted: #5d6f87;
+  --accent: #c26d00;
+  --accent-strong: #9a5500;
+  --accent-soft: rgba(217, 119, 6, 0.12);
+  --accent-text: #a15200;
+  --ok: #15803d;
+  --ok-soft: rgba(21, 128, 61, 0.11);
+  --warn: #b45309;
+  --warn-soft: rgba(180, 83, 9, 0.11);
+  --danger: #b91c1c;
+  --danger-soft: rgba(185, 28, 28, 0.10);
+  --info: #0369a1;
+  --info-soft: rgba(3, 105, 161, 0.10);
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.06), 0 4px 14px rgba(15, 23, 42, 0.05);
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.font-mono-num {
+  font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.surface-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  box-shadow: var(--shadow-card);
+}
+
+.surface-sub {
+  background-color: var(--bg-surface-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+}
+
+.touch-btn {
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+  cursor: pointer;
+  user-select: none;
+}
+
+.touch-btn:active {
+  transform: scale(0.98);
+}
+
+.touch-btn-primary {
+  background-color: var(--accent);
+  color: #0b0f14;
+  border: 1px solid transparent;
+}
+
+html.light .touch-btn-primary {
+  background-color: #d97706;
+  color: #ffffff;
+}
+
+.touch-btn-primary:hover {
+  background-color: var(--accent-strong);
+  color: #ffffff;
+}
+
+.touch-btn-secondary {
+  background-color: var(--bg-surface-2);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+}
+
+.touch-btn-secondary:hover {
+  background-color: var(--bg-surface-3);
+  border-color: var(--border-strong);
+}
+
+.touch-input {
+  min-height: 48px;
+  width: 100%;
+  background-color: var(--bg-surface-2);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 0 14px;
+  font-size: 1rem;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.touch-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+/* Custom subtle scrollbars for horizontal tab strips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Safe area helpers for iPhone notched/home-indicator screens */
+.pb-safe-nav {
+  padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+}
+.nav-safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.pt-safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* Wire color swatch stripe helpers (e.g. IEC green/yellow PE) */
+.wire-green-yellow {
+  background: repeating-linear-gradient(
+    -45deg,
+    #16a34a 0px,
+    #16a34a 6px,
+    #facc15 6px,
+    #facc15 12px
+  );
+}
+
+.wire-bare {
+  background: repeating-linear-gradient(
+    90deg,
+    #b87333 0px,
+    #d99352 4px,
+    #8c5120 8px
+  );
+}
+
+/* Print / PDF panel directory styling */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  .print-sheet {
+    box-shadow: none !important;
+    border: none !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+  }
+  .print-table th,
+  .print-table td {
+    border: 1px solid #333333 !important;
+    color: #000000 !important;
+    padding: 4px 6px !important;
+    font-size: 11px !important;
+  }
+}
