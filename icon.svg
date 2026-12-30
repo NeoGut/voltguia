@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="VoltGuia">
+  <rect width="512" height="512" rx="112" fill="#0b0f14"/>
+  <rect x="28" y="28" width="456" height="456" rx="88" fill="#121821" stroke="#243040" stroke-width="6"/>
+  <!-- 3-phase bars representing A / B / C -->
+  <rect x="92" y="388" width="96" height="22" rx="11" fill="#1e293b"/>
+  <rect x="92" y="388" width="96" height="22" rx="11" fill="#e5e7eb"/>
+  <rect x="208" y="388" width="96" height="22" rx="11" fill="#ef4444"/>
+  <rect x="324" y="388" width="96" height="22" rx="11" fill="#3b82f6"/>
+  <!-- High-contrast precision lightning bolt -->
+  <path d="M294 84L142 276h104l-30 92 154-196H266l28-88z" fill="#f59e0b" stroke="#fbbf24" stroke-width="10" stroke-linejoin="round"/>
+</svg>
