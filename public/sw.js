@@ -1,5 +1,5 @@
 // VoltGuia Offline-First Service Worker (Subpath & Root compatible)
-const CACHE_NAME = 'voltguia-offline-v3';
+const CACHE_NAME = 'voltguia-offline-v4';
 
 const PRECACHE_URLS = [
   './',
@@ -46,8 +46,9 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   const indexUrl = new URL('./index.html', self.registration.scope).href;
+  const isStaticAsset = /\.(json|js|css|svg|png|ico|webmanifest)$/i.test(url.pathname);
 
-  if (request.mode === 'navigate') {
+  if (request.mode === 'navigate' && !isStaticAsset) {
     event.respondWith(
       caches.match(indexUrl).then((cached) => {
         const networkFetch = fetch(request)

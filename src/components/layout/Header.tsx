@@ -15,9 +15,9 @@ export const Header: React.FC = () => {
         borderColor: 'var(--border-subtle)',
       }}
     >
-      <div className="mx-auto flex h-16 max-w-4xl items-center justify-between px-3 sm:px-4">
+      <div className="mx-auto flex h-16 max-w-4xl items-center justify-between gap-2 px-3 sm:px-4">
         {/* Brand */}
-        <div className="flex items-center gap-2.5 min-w-0">
+        <div className="flex items-center gap-2 min-w-0">
           <div
             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border"
             style={{
@@ -28,12 +28,15 @@ export const Header: React.FC = () => {
             <Zap className="h-5 w-5" style={{ color: 'var(--accent)' }} strokeWidth={2.5} />
           </div>
           <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <span className="truncate text-base font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
+            <div className="flex items-center gap-1.5">
+              <span
+                className="whitespace-nowrap text-[15px] font-bold tracking-tight sm:text-base"
+                style={{ color: 'var(--text-primary)' }}
+              >
                 {t.appName}
               </span>
               <span
-                className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide"
+                className="hidden sm:inline-flex items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide"
                 style={{
                   backgroundColor: isOnline ? (swReady ? 'var(--ok-soft)' : 'var(--info-soft)') : 'var(--warn-soft)',
                   color: isOnline ? (swReady ? 'var(--ok)' : 'var(--info)') : 'var(--warn)',
@@ -44,18 +47,27 @@ export const Header: React.FC = () => {
                 {isOnline ? (swReady ? 'OFFLINE ✓' : 'LIVE') : 'OFFLINE'}
               </span>
             </div>
-            <p className="truncate text-[11px]" style={{ color: 'var(--text-muted)' }}>
-              {t.appTagline}
-            </p>
+            <div className="flex items-center gap-1 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+              <span
+                className="inline-flex sm:hidden items-center gap-1 whitespace-nowrap font-semibold"
+                style={{
+                  color: isOnline ? (swReady ? 'var(--ok)' : 'var(--info)') : 'var(--warn)',
+                }}
+              >
+                {isOnline ? <Wifi className="h-2.5 w-2.5" /> : <WifiOff className="h-2.5 w-2.5" />}
+                {isOnline ? (swReady ? 'Offline listo' : 'Live') : 'Offline'}
+              </span>
+              <span className="hidden sm:inline truncate">{t.appTagline}</span>
+            </div>
           </div>
         </div>
 
         {/* Actions: Safety, Language ES/EN, Theme */}
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
             onClick={() => setShowSafetyModal(true)}
-            className="flex h-11 w-11 items-center justify-center rounded-xl border transition-colors active:scale-95"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition-colors active:scale-95"
             style={{
               backgroundColor: 'var(--danger-soft)',
               borderColor: 'transparent',
@@ -71,7 +83,7 @@ export const Header: React.FC = () => {
             type="button"
             id="lang-toggle-btn"
             onClick={toggleLang}
-            className="flex h-11 min-w-[52px] items-center justify-center rounded-xl border px-2.5 text-xs font-bold tracking-wider transition-colors active:scale-95"
+            className="flex h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-xl border px-3 text-xs font-bold tracking-wider transition-colors active:scale-95"
             style={{
               backgroundColor: 'var(--bg-surface-2)',
               borderColor: 'var(--border-subtle)',
@@ -79,14 +91,15 @@ export const Header: React.FC = () => {
             }}
             aria-label={t.a11y.toggleLang}
           >
-            {lang === 'es' ? 'ES | EN' : 'EN | ES'}
+            <span className="sm:hidden">{lang === 'es' ? 'ES' : 'EN'}</span>
+            <span className="hidden sm:inline">{lang === 'es' ? 'ES | EN' : 'EN | ES'}</span>
           </button>
 
           <button
             type="button"
             id="theme-toggle-btn"
             onClick={toggleTheme}
-            className="flex h-11 w-11 items-center justify-center rounded-xl border transition-colors active:scale-95"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition-colors active:scale-95"
             style={{
               backgroundColor: 'var(--bg-surface-2)',
               borderColor: 'var(--border-subtle)',

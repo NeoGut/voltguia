@@ -324,25 +324,35 @@ export const ColorQuickChart: React.FC = () => {
                       </span>
                     </div>
 
-                    <div className="flex flex-wrap gap-1.5">
-                      {row.wires.map((w, idx) => (
-                        <div
-                          key={idx}
-                          className="flex min-w-[64px] flex-1 flex-col items-center gap-1 rounded-lg border px-1.5 py-1.5 text-center"
-                          style={{
-                            backgroundColor: 'var(--bg-canvas)',
-                            borderColor: 'var(--border-subtle)',
-                          }}
-                        >
-                          <WireSwatch colorId={w.color} size="md" className="h-6 w-full rounded-md" />
-                          <span className="text-[10px] font-bold leading-tight" style={{ color: 'var(--text-secondary)' }}>
-                            {w.role[lang]}
-                          </span>
-                          <span className="truncate max-w-full text-[10px] font-semibold leading-tight" style={{ color: 'var(--text-primary)' }}>
-                            {WIRE_COLORS[w.color].label[lang].split(' ')[0]}
-                          </span>
-                        </div>
-                      ))}
+                    <div
+                      className={`grid gap-1 ${row.wires.length === 5 ? 'grid-cols-5' : 'grid-cols-4'}`}
+                    >
+                      {row.wires.map((w, idx) => {
+                        const shortName =
+                          w.color === 'bare'
+                            ? lang === 'es' ? 'Vde/Cu' : 'Gnd/Cu'
+                            : w.color === 'green_yellow'
+                            ? lang === 'es' ? 'Vde/Am' : 'G/Y'
+                            : WIRE_COLORS[w.color].label[lang].split(' ')[0];
+                        return (
+                          <div
+                            key={idx}
+                            className="flex min-w-0 flex-col items-center gap-1 rounded-lg border px-1 py-1.5 text-center"
+                            style={{
+                              backgroundColor: 'var(--bg-canvas)',
+                              borderColor: 'var(--border-subtle)',
+                            }}
+                          >
+                            <WireSwatch colorId={w.color} size="md" className="h-6 w-full rounded-md" />
+                            <span className="truncate max-w-full text-[9.5px] font-bold leading-tight sm:text-[10px]" style={{ color: 'var(--text-secondary)' }}>
+                              {w.role[lang]}
+                            </span>
+                            <span className="truncate max-w-full text-[9.5px] font-semibold leading-tight sm:text-[10px]" style={{ color: 'var(--text-primary)' }}>
+                              {shortName}
+                            </span>
+                          </div>
+                        );
+                      })}
                     </div>
 
                     {row.warning && (
