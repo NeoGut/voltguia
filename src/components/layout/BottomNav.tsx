@@ -29,7 +29,7 @@ export const BottomNav: React.FC = () => {
         backgroundColor: 'color-mix(in srgb, var(--bg-surface) 94%, transparent)',
         borderColor: 'var(--border-subtle)',
       }}
-      aria-label="Main navigation"
+      aria-label={UI_TEXT[lang].a11y.mainNav}
     >
       <div className="mx-auto grid max-w-4xl grid-cols-5">
         {NAV_ITEMS.map(({ id, icon: Icon }) => {

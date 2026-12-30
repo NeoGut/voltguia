@@ -14,6 +14,16 @@ export const UI_TEXT = {
       diagnostics: 'Diagnóstico',
       projects: 'Proyectos',
     },
+    a11y: {
+      mainNav: 'Navegación principal',
+      toggleLang: 'Cambiar idioma ES/EN',
+      toLight: 'Cambiar a modo claro',
+      toDark: 'Cambiar a modo oscuro',
+      circuitMinus: 'Circuito menos 1',
+      circuitPlus: 'Circuito más 1',
+      removePhoto: 'Quitar foto',
+      close: 'Cerrar',
+    },
     safety: {
       title: 'Aviso de Seguridad Eléctrica',
       short:
@@ -89,6 +99,16 @@ export const UI_TEXT = {
       guides: 'Guides',
       diagnostics: 'Diagnose',
       projects: 'Projects',
+    },
+    a11y: {
+      mainNav: 'Main navigation',
+      toggleLang: 'Toggle language ES/EN',
+      toLight: 'Switch to light mode',
+      toDark: 'Switch to dark mode',
+      circuitMinus: 'Circuit minus 1',
+      circuitPlus: 'Circuit plus 1',
+      removePhoto: 'Remove photo',
+      close: 'Close',
     },
     safety: {
       title: 'Electrical Safety Notice',

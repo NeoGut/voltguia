@@ -40,7 +40,7 @@ export const AmpacityTable: React.FC = () => {
                 className="min-h-[40px] rounded-lg px-3 text-xs font-bold"
                 style={{
                   backgroundColor: material === m ? 'var(--accent)' : 'transparent',
-                  color: material === m ? '#0b0f14' : 'var(--text-secondary)',
+                  color: material === m ? 'var(--on-accent)' : 'var(--text-secondary)',
                 }}
               >
                 {m === 'cu' ? (lang === 'es' ? 'Cobre' : 'Cu') : 'Al'}
@@ -109,7 +109,7 @@ export const AmpacityTable: React.FC = () => {
                     <td className="font-mono-num px-3.5 py-3 font-bold" style={{ color: 'var(--text-primary)' }}>
                       {w.awg}
                       {isFirstMatch && (
-                        <span className="ml-1.5 rounded px-1.5 py-0.5 text-[10px] font-bold uppercase" style={{ backgroundColor: 'var(--accent)', color: '#0b0f14' }}>
+                        <span className="ml-1.5 rounded px-1.5 py-0.5 text-[10px] font-bold uppercase" style={{ backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }}>
                           MIN
                         </span>
                       )}

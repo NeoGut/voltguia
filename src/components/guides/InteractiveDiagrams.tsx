@@ -24,7 +24,7 @@ export const InteractiveDiagram: React.FC<Props> = ({ guide }) => {
 
       <svg
         viewBox="0 0 320 210"
-        className="w-full rounded-2xl border select-none"
+        className="mx-auto block w-full max-w-[420px] max-h-[290px] rounded-2xl border select-none"
         style={{ backgroundColor: 'var(--bg-canvas)', borderColor: 'var(--border-subtle)' }}
         role="img"
         aria-label={guide.title[lang]}
@@ -69,10 +69,10 @@ export const InteractiveDiagram: React.FC<Props> = ({ guide }) => {
             <text x="160" y="45" fill="#0f172a" fontSize="11" fontWeight="900" textAnchor="middle">LINE ({lang === 'es' ? 'PANEL' : 'IN'})</text>
             <rect x="138" y="64" width="44" height="16" rx="3" fill="#0f172a" />
             <text x="160" y="75" fill="#f8fafc" fontSize="8" fontWeight="700" textAnchor="middle">TEST / RST</text>
-            {/* Yellow tape over LOAD */}
-            <rect x="108" y="122" width="104" height="40" rx="4" fill="#facc15" stroke="#ca8a04" strokeWidth="1.5" />
-            <text x="160" y="140" fill="#0f172a" fontSize="10" fontWeight="900" textAnchor="middle">LOAD</text>
-            <text x="160" y="152" fill="#422006" fontSize="7.5" fontWeight="700" textAnchor="middle">
+            {/* Yellow tape over LOAD (clear padding above hotspot pin at y=166) */}
+            <rect x="108" y="114" width="104" height="62" rx="5" fill="#facc15" stroke="#ca8a04" strokeWidth="1.5" />
+            <text x="160" y="131" fill="#0f172a" fontSize="11" fontWeight="900" textAnchor="middle">LOAD</text>
+            <text x="160" y="144" fill="#422006" fontSize="7.5" fontWeight="700" textAnchor="middle">
               {lang === 'es' ? 'SALIDA PROTEGIDA' : 'PROTECTED OUT'}
             </text>
             {/* Incoming wires */}
@@ -81,8 +81,8 @@ export const InteractiveDiagram: React.FC<Props> = ({ guide }) => {
             <text x="58" y="66" fill="#f8fafc" fontSize="9" fontWeight="700" textAnchor="middle">LINE N</text>
             <text x="262" y="66" fill="#fbbf24" fontSize="9" fontWeight="700" textAnchor="middle">LINE HOT</text>
             {/* Downstream dashed arrows */}
-            <path d="M 110 142 L 42 142" stroke="#eab308" strokeWidth="3" strokeDasharray="5 3" />
-            <path d="M 210 142 L 278 142" stroke="#eab308" strokeWidth="3" strokeDasharray="5 3" />
+            <path d="M 110 140 L 42 140" stroke="#eab308" strokeWidth="3" strokeDasharray="5 3" />
+            <path d="M 210 140 L 278 140" stroke="#eab308" strokeWidth="3" strokeDasharray="5 3" />
           </g>
         )}
 

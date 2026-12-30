@@ -1,13 +1,13 @@
 import React, { useMemo, useState } from 'react';
-import { AlertTriangle, CheckCircle2, Plus, Trash2 } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Info, Plus, Trash2 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { CONDUIT_SIZES, type ConduitSize, type ConduitType, WIRE_SPECS } from '../../data/necTables';
-import { calcConduitFill } from '../../utils/calculations';
+import { calcConduitFill, sanitizeNumericInput } from '../../utils/calculations';
 
 interface WireRow {
   id: string;
   awg: string;
-  count: number;
+  countStr: string;
 }
 
 const CONDUIT_TYPES: Array<{ id: ConduitType; label: string }> = [
@@ -24,17 +24,22 @@ export const ConduitFillCalc: React.FC = () => {
   const [conduitSize, setConduitSize] = useState<ConduitSize>('3/4"');
   const [insulation, setInsulation] = useState<'THHN' | 'XHHW'>('THHN');
   const [rows, setRows] = useState<WireRow[]>([
-    { id: 'r1', awg: '12', count: 6 },
-    { id: 'r2', awg: '10', count: 1 },
+    { id: 'r1', awg: '12', countStr: '6' },
+    { id: 'r2', awg: '10', countStr: '1' },
   ]);
 
+  const parsedEntries = useMemo(
+    () => rows.map((r) => ({ awg: r.awg, count: parseInt(r.countStr, 10) || 0 })),
+    [rows]
+  );
+
   const res = useMemo(
-    () => calcConduitFill(conduitType, conduitSize, insulation, rows),
-    [conduitType, conduitSize, insulation, rows]
+    () => calcConduitFill(conduitType, conduitSize, insulation, parsedEntries),
+    [conduitType, conduitSize, insulation, parsedEntries]
   );
 
   const addRow = () =>
-    setRows((prev) => [...prev, { id: `r_${Date.now()}`, awg: '12', count: 1 }]);
+    setRows((prev) => [...prev, { id: `r_${Date.now()}`, awg: '12', countStr: '1' }]);
 
   const updateRow = (id: string, patch: Partial<WireRow>) =>
     setRows((prev) => prev.map((r) => (r.id === id ? { ...r, ...patch } : r)));
@@ -124,7 +129,9 @@ export const ConduitFillCalc: React.FC = () => {
               <select
                 value={r.awg}
                 onChange={(e) => updateRow(r.id, { awg: e.target.value })}
-                className="touch-input font-mono-num flex-1 font-bold"
+                className="touch-input font-mono-num font-bold"
+                style={{ flex: '1 1 auto', minWidth: '110px', width: 'auto' }}
+                aria-label={lang === 'es' ? 'Calibre AWG' : 'AWG wire size'}
               >
                 {WIRE_SPECS.map((w) => (
                   <option key={w.awg} value={w.awg}>
@@ -133,21 +140,26 @@ export const ConduitFillCalc: React.FC = () => {
                 ))}
               </select>
               <input
-                type="number"
+                type="text"
                 inputMode="numeric"
-                min={0}
-                max={99}
-                value={r.count}
-                onChange={(e) => updateRow(r.id, { count: Math.max(0, Number(e.target.value)) })}
-                className="touch-input font-mono-num w-20 text-center font-bold"
+                min="0"
+                maxLength={2}
+                value={r.countStr}
+                onChange={(e) =>
+                  updateRow(r.id, { countStr: sanitizeNumericInput(e.target.value, false) })
+                }
+                placeholder="0"
+                className="touch-input font-mono-num text-center font-bold px-2"
+                style={{ width: '68px', flex: '0 0 68px' }}
+                aria-label={lang === 'es' ? 'Cantidad de conductores' : 'Conductor count'}
               />
               <button
                 type="button"
                 onClick={() => removeRow(r.id)}
                 disabled={rows.length === 1}
                 className="touch-btn w-12 shrink-0 disabled:opacity-30"
-                style={{ backgroundColor: 'var(--danger-soft)', color: 'var(--danger)' }}
-                aria-label="Remove row"
+                style={{ backgroundColor: 'var(--danger-soft)', color: 'var(--danger)', flex: '0 0 48px' }}
+                aria-label={lang === 'es' ? 'Eliminar fila' : 'Remove row'}
               >
                 <Trash2 className="h-4 w-4" />
               </button>
@@ -158,48 +170,61 @@ export const ConduitFillCalc: React.FC = () => {
 
       {/* Gauge readout */}
       <div className="surface-card p-4 space-y-3">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            {res.overfilled ? (
-              <AlertTriangle className="h-5 w-5" style={{ color: 'var(--danger)' }} />
-            ) : (
-              <CheckCircle2 className="h-5 w-5" style={{ color: 'var(--ok)' }} />
-            )}
-            <div>
-              <p className="text-sm font-bold" style={{ color: res.overfilled ? 'var(--danger)' : 'var(--ok)' }}>
-                {res.overfilled
-                  ? lang === 'es'
-                    ? `Excede el máximo permitido (${res.maxAllowedPct}%)`
-                    : `Overfills conduit (max ${res.maxAllowedPct}%)`
-                  : lang === 'es'
-                  ? `Permitido por NEC (máx. ${res.maxAllowedPct}%)`
-                  : `NEC Compliant (max ${res.maxAllowedPct}%)`}
-              </p>
-              <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
-                {res.totalWireCount} {lang === 'es' ? 'conductores' : 'conductors'} · {res.usedArea.toFixed(4)} / {res.conduitArea.toFixed(3)} in²
-              </p>
-            </div>
+        {res.totalWireCount === 0 ? (
+          <div className="flex items-center gap-2.5 text-sm font-semibold" style={{ color: 'var(--info)' }}>
+            <Info className="h-5 w-5 shrink-0" />
+            <span>
+              {lang === 'es'
+                ? 'Agrega al menos 1 conductor para calcular el llenado.'
+                : 'Add at least 1 conductor to calculate conduit fill.'}
+            </span>
           </div>
-          <span className="font-mono-num text-3xl font-black" style={{ color: res.overfilled ? 'var(--danger)' : 'var(--text-primary)' }}>
-            {res.fillPercent.toFixed(1)}%
-          </span>
-        </div>
+        ) : (
+          <>
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                {res.overfilled ? (
+                  <AlertTriangle className="h-5 w-5 shrink-0" style={{ color: 'var(--danger)' }} />
+                ) : (
+                  <CheckCircle2 className="h-5 w-5 shrink-0" style={{ color: 'var(--ok)' }} />
+                )}
+                <div>
+                  <p className="text-sm font-bold" style={{ color: res.overfilled ? 'var(--danger)' : 'var(--ok)' }}>
+                    {res.overfilled
+                      ? lang === 'es'
+                        ? `Excede el máximo permitido (${res.maxAllowedPct}%)`
+                        : `Overfills conduit (max ${res.maxAllowedPct}%)`
+                      : lang === 'es'
+                      ? `Permitido por NEC (máx. ${res.maxAllowedPct}%)`
+                      : `NEC Compliant (max ${res.maxAllowedPct}%)`}
+                  </p>
+                  <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                    {res.totalWireCount} {lang === 'es' ? 'conductores' : 'conductors'} · {res.usedArea.toFixed(4)} / {res.conduitArea.toFixed(3)} in²
+                  </p>
+                </div>
+              </div>
+              <span className="font-mono-num text-3xl font-black" style={{ color: res.overfilled ? 'var(--danger)' : 'var(--text-primary)' }}>
+                {res.fillPercent.toFixed(1)}%
+              </span>
+            </div>
 
-        {/* Visual fill bar with threshold marker */}
-        <div className="relative h-5 w-full overflow-hidden rounded-full border" style={{ backgroundColor: 'var(--bg-canvas)', borderColor: 'var(--border-subtle)' }}>
-          <div
-            className="h-full transition-all duration-300"
-            style={{
-              width: `${Math.min(100, res.fillPercent)}%`,
-              backgroundColor: res.overfilled ? 'var(--danger)' : 'var(--ok)',
-            }}
-          />
-          <div
-            className="absolute top-0 bottom-0 w-0.5"
-            style={{ left: `${res.maxAllowedPct}%`, backgroundColor: 'var(--accent)' }}
-            title={`NEC Max ${res.maxAllowedPct}%`}
-          />
-        </div>
+            {/* Visual fill bar with threshold marker */}
+            <div className="relative h-5 w-full overflow-hidden rounded-full border" style={{ backgroundColor: 'var(--bg-canvas)', borderColor: 'var(--border-subtle)' }}>
+              <div
+                className="h-full transition-all duration-300"
+                style={{
+                  width: `${Math.min(100, res.fillPercent)}%`,
+                  backgroundColor: res.overfilled ? 'var(--danger)' : 'var(--ok)',
+                }}
+              />
+              <div
+                className="absolute top-0 bottom-0 w-0.5"
+                style={{ left: `${res.maxAllowedPct}%`, backgroundColor: 'var(--accent)' }}
+                title={`NEC Max ${res.maxAllowedPct}%`}
+              />
+            </div>
+          </>
+        )}
 
         <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
           {lang === 'es'

@@ -77,7 +77,7 @@ export const Header: React.FC = () => {
               borderColor: 'var(--border-subtle)',
               color: 'var(--text-primary)',
             }}
-            aria-label="Toggle language ES/EN"
+            aria-label={t.a11y.toggleLang}
           >
             {lang === 'es' ? 'ES | EN' : 'EN | ES'}
           </button>
@@ -92,7 +92,7 @@ export const Header: React.FC = () => {
               borderColor: 'var(--border-subtle)',
               color: 'var(--text-primary)',
             }}
-            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            aria-label={theme === 'dark' ? t.a11y.toLight : t.a11y.toDark}
           >
             {theme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
           </button>

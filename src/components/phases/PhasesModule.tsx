@@ -4,6 +4,7 @@ import { useApp } from '../../context/AppContext';
 import { ELECTRICAL_SYSTEMS, SYSTEM_ORDER } from '../../data/electrical';
 import { UI_TEXT } from '../../data/i18n';
 import { SafetyInlineNote } from '../common/SafetyBanner';
+import { ColorQuickChart } from './ColorQuickChart';
 import { CircuitLookup } from './CircuitLookup';
 import { PanelVisualizer } from './PanelVisualizer';
 import { ProfileManager } from './ProfileManager';
@@ -26,6 +27,9 @@ export const PhasesModule: React.FC = () => {
         </p>
       </div>
 
+      {/* Visible Visual Color Chart + Reverse Lookup */}
+      <ColorQuickChart />
+
       {/* Standard NEC / IEC Toggle & System Selector */}
       <div className="surface-card p-3.5 space-y-3">
         <div className="flex items-center justify-between gap-3">
@@ -47,10 +51,12 @@ export const PhasesModule: React.FC = () => {
                   className="min-h-[40px] min-w-[78px] rounded-lg px-3 text-xs font-bold tracking-wide transition-colors"
                   style={{
                     backgroundColor: active ? 'var(--accent)' : 'transparent',
-                    color: active ? '#0b0f14' : 'var(--text-secondary)',
+                    color: active ? 'var(--on-accent)' : 'var(--text-secondary)',
                   }}
                 >
-                  {std === 'NEC' ? 'NEC (EE.UU.)' : 'IEC (Intl)'}
+                  {std === 'NEC'
+                    ? lang === 'es' ? 'NEC (EE.UU.)' : 'NEC (US)'
+                    : 'IEC (Intl)'}
                 </button>
               );
             })}

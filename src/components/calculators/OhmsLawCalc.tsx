@@ -1,14 +1,14 @@
 import React, { useMemo, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
-import { solveOhmsLaw } from '../../utils/calculations';
+import { sanitizeNumericInput, solveOhmsLaw } from '../../utils/calculations';
 
 type Field = 'v' | 'i' | 'r' | 'p';
 
 export const OhmsLawCalc: React.FC = () => {
   const { lang } = useApp();
   const [phase, setPhase] = useState<'dc' | 'ac1' | 'ac3'>('ac1');
-  const [pf, setPf] = useState(0.9);
+  const [pfStr, setPfStr] = useState('0.9');
   const [powerUnit, setPowerUnit] = useState<'W' | 'kW'>('W');
 
   const [values, setValues] = useState<Record<Field, string>>({
@@ -19,7 +19,14 @@ export const OhmsLawCalc: React.FC = () => {
   });
   const [lockedOrder, setLockedOrder] = useState<Field[]>(['v', 'p']);
 
-  const handleFieldChange = (field: Field, val: string) => {
+  const pf = useMemo(() => {
+    const parsed = parseFloat(pfStr);
+    if (Number.isNaN(parsed) || parsed <= 0) return 1;
+    return Math.min(1, Math.max(0.1, parsed));
+  }, [pfStr]);
+
+  const handleFieldChange = (field: Field, raw: string) => {
+    const val = sanitizeNumericInput(raw, true);
     setValues((prev) => ({ ...prev, [field]: val }));
     setLockedOrder((prev) => {
       const cleaned = prev.filter((f) => f !== field);
@@ -52,10 +59,20 @@ export const OhmsLawCalc: React.FC = () => {
     return n >= 1000 ? n.toFixed(1) : n >= 10 ? n.toFixed(2) : n.toFixed(3);
   };
 
+  const isAC = phase !== 'dc';
+  const rShort = isAC ? 'Z' : 'R';
+  const rLabel = isAC
+    ? lang === 'es'
+      ? 'Impedancia Z (R/Z)'
+      : 'Impedance Z (R/Z)'
+    : lang === 'es'
+    ? 'Resistencia (R)'
+    : 'Resistance (R)';
+
   const fields: Array<{ key: Field; label: string; unit: string; color: string }> = [
     { key: 'v', label: lang === 'es' ? 'Voltaje (V)' : 'Voltage (V)', unit: 'V', color: '#f59e0b' },
     { key: 'i', label: lang === 'es' ? 'Corriente (I)' : 'Current (I)', unit: 'A', color: '#38bdf8' },
-    { key: 'r', label: lang === 'es' ? 'Resistencia (R)' : 'Resistance (R)', unit: 'Ω', color: '#22c55e' },
+    { key: 'r', label: rLabel, unit: 'Ω', color: '#22c55e' },
     { key: 'p', label: lang === 'es' ? 'Potencia (P)' : 'Power (P)', unit: powerUnit, color: '#fb7185' },
   ];
 
@@ -84,7 +101,7 @@ export const OhmsLawCalc: React.FC = () => {
                 className="min-h-[42px] rounded-lg px-2 text-xs font-bold"
                 style={{
                   backgroundColor: phase === m.id ? 'var(--accent)' : 'transparent',
-                  color: phase === m.id ? '#0b0f14' : 'var(--text-secondary)',
+                  color: phase === m.id ? 'var(--on-accent)' : 'var(--text-secondary)',
                 }}
               >
                 {m.label}
@@ -95,34 +112,33 @@ export const OhmsLawCalc: React.FC = () => {
           <button
             type="button"
             onClick={reset}
-            className="touch-btn touch-btn-secondary px-3 text-xs"
-            aria-label="Reset"
+            className="touch-btn touch-btn-secondary px-3 text-xs shrink-0"
+            aria-label={lang === 'es' ? 'Reiniciar calculadora' : 'Reset calculator'}
           >
             <RotateCcw className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          {phase !== 'dc' && (
-            <div className="flex items-center gap-2 flex-1 min-w-[180px]">
-              <label className="text-xs font-semibold whitespace-nowrap" style={{ color: 'var(--text-secondary)' }}>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          {isAC && (
+            <div className="flex items-center gap-2">
+              <label htmlFor="ohm-pf-input" className="text-xs font-semibold whitespace-nowrap" style={{ color: 'var(--text-secondary)' }}>
                 FP (PF):
               </label>
               <input
-                type="number"
+                id="ohm-pf-input"
+                type="text"
                 inputMode="decimal"
-                step={0.05}
-                min={0.1}
-                max={1}
-                value={pf}
-                onChange={(e) => setPf(Math.min(1, Math.max(0.1, Number(e.target.value) || 1)))}
-                className="touch-input font-mono-num w-24 text-center font-bold"
-                style={{ minHeight: '42px' }}
+                value={pfStr}
+                onChange={(e) => setPfStr(sanitizeNumericInput(e.target.value, true))}
+                placeholder="0.9"
+                className="touch-input font-mono-num text-center font-bold px-2"
+                style={{ width: '78px', flex: '0 0 78px', minHeight: '42px' }}
               />
             </div>
           )}
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 ml-auto">
             {(['W', 'kW'] as const).map((u) => (
               <button
                 key={u}
@@ -146,13 +162,18 @@ export const OhmsLawCalc: React.FC = () => {
       <div className="surface-card p-4 space-y-4">
         <p className="text-xs text-center" style={{ color: 'var(--text-muted)' }}>
           {lang === 'es'
-            ? 'Introduce 2 valores cualesquiera y los otros 2 se calculan automáticamente.'
-            : 'Enter any 2 values and the remaining 2 calculate automatically.'}
+            ? 'Introduce 2 valores positivos y los otros 2 se calculan automáticamente.'
+            : 'Enter any 2 positive values and the remaining 2 calculate automatically.'}
         </p>
 
         {/* Compact SVG Ohm's Law / Power Wheel */}
         <div className="flex justify-center">
-          <svg viewBox="0 0 220 220" className="h-44 w-44" role="img" aria-label="Ohm's law wheel">
+          <svg
+            viewBox="0 0 220 220"
+            className="h-44 w-44"
+            role="img"
+            aria-label={lang === 'es' ? 'Rueda de Ley de Ohm' : "Ohm's law wheel"}
+          >
             <circle cx="110" cy="110" r="102" fill="var(--bg-surface-2)" stroke="var(--border-strong)" strokeWidth="2" />
             <line x1="110" y1="8" x2="110" y2="212" stroke="var(--border-subtle)" strokeWidth="2" />
             <line x1="8" y1="110" x2="212" y2="110" stroke="var(--border-subtle)" strokeWidth="2" />
@@ -172,7 +193,7 @@ export const OhmsLawCalc: React.FC = () => {
               {solved ? formatNum(solved.i) : '—'}
             </text>
 
-            <text x="64" y="150" textAnchor="middle" fill="#22c55e" fontSize="16" fontWeight="800">R</text>
+            <text x="64" y="150" textAnchor="middle" fill="#22c55e" fontSize="16" fontWeight="800">{rShort}</text>
             <text x="64" y="168" textAnchor="middle" fill="var(--text-primary)" fontSize="11" fontFamily="monospace" fontWeight="700">
               {solved ? formatNum(solved.r) : '—'}
             </text>
@@ -202,12 +223,12 @@ export const OhmsLawCalc: React.FC = () => {
                   borderColor: isInput ? f.color : 'var(--border-subtle)',
                 }}
               >
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold" style={{ color: f.color }}>
+                <div className="flex items-center justify-between gap-1">
+                  <span className="truncate text-xs font-bold" style={{ color: f.color }}>
                     {f.label}
                   </span>
                   <span
-                    className="rounded px-1.5 py-0.5 text-[9px] font-bold uppercase"
+                    className="shrink-0 rounded px-1.5 py-0.5 text-[9px] font-bold uppercase"
                     style={{
                       backgroundColor: isInput ? 'var(--bg-surface-3)' : 'var(--ok-soft)',
                       color: isInput ? 'var(--text-secondary)' : 'var(--ok)',
@@ -217,7 +238,7 @@ export const OhmsLawCalc: React.FC = () => {
                   </span>
                 </div>
                 <input
-                  type="number"
+                  type="text"
                   inputMode="decimal"
                   value={isInput ? values[f.key] : computedVal !== undefined ? formatNum(computedVal) : ''}
                   onChange={(e) => handleFieldChange(f.key, e.target.value)}

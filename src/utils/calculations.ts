@@ -15,11 +15,25 @@ export interface VoltageDropInput {
   awg: string;
 }
 
+export function sanitizeNumericInput(raw: string, allowDecimal = true): string {
+  // Strip negative signs and non-numeric characters
+  let cleaned = allowDecimal
+    ? raw.replace(/[^0-9.]/g, '')
+    : raw.replace(/[^0-9]/g, '');
+  if (allowDecimal) {
+    const parts = cleaned.split('.');
+    if (parts.length > 2) cleaned = `${parts[0]}.${parts.slice(1).join('')}`;
+  }
+  // Remove leading zeros before digits (e.g. "016" -> "16", preserve "0" and "0.5")
+  cleaned = cleaned.replace(/^0+(?=\d)/, '');
+  return cleaned;
+}
+
 export interface VoltageDropResult {
   dropVolts: number;
   endVoltage: number;
   dropPercent: number;
-  status: 'ok' | 'warn' | 'danger';
+  status: 'invalid' | 'ok' | 'warn' | 'danger';
   recommendedAwg: string | null;
 }
 
@@ -28,6 +42,23 @@ const K_CU = 12.9;
 const K_AL = 21.2;
 
 export function calcVoltageDrop(input: VoltageDropInput): VoltageDropResult {
+  if (
+    !Number.isFinite(input.voltage) ||
+    !Number.isFinite(input.current) ||
+    !Number.isFinite(input.distance) ||
+    input.voltage <= 0 ||
+    input.current <= 0 ||
+    input.distance <= 0
+  ) {
+    return {
+      dropVolts: 0,
+      endVoltage: 0,
+      dropPercent: 0,
+      status: 'invalid',
+      recommendedAwg: null,
+    };
+  }
+
   const spec = WIRE_SPECS.find((w) => w.awg === input.awg) ?? WIRE_SPECS[1];
   const distFt = input.unit === 'm' ? input.distance * 3.28084 : input.distance;
   const K = input.material === 'cu' ? K_CU : K_AL;
@@ -36,15 +67,15 @@ export function calcVoltageDrop(input: VoltageDropInput): VoltageDropResult {
   const computeFor = (cmil: number) =>
     (phaseFactor * K * input.current * distFt) / cmil;
 
-  const dropVolts = input.voltage > 0 ? computeFor(spec.cmil) : 0;
-  const dropPercent = input.voltage > 0 ? (dropVolts / input.voltage) * 100 : 0;
+  const dropVolts = computeFor(spec.cmil);
+  const dropPercent = (dropVolts / input.voltage) * 100;
   const endVoltage = Math.max(0, input.voltage - dropVolts);
 
   const status: 'ok' | 'warn' | 'danger' =
     dropPercent <= 3 ? 'ok' : dropPercent <= 5 ? 'warn' : 'danger';
 
   let recommendedAwg: string | null = null;
-  if (dropPercent > 3 && input.voltage > 0) {
+  if (dropPercent > 3) {
     const startIdx = WIRE_SPECS.findIndex((w) => w.awg === spec.awg);
     for (let i = startIdx + 1; i < WIRE_SPECS.length; i++) {
       const candidate = WIRE_SPECS[i];

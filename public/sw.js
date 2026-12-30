@@ -1,5 +1,5 @@
 // VoltGuia Offline-First Service Worker (Subpath & Root compatible)
-const CACHE_NAME = 'voltguia-offline-v2';
+const CACHE_NAME = 'voltguia-offline-v3';
 
 const PRECACHE_URLS = [
   './',

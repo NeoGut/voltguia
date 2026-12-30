@@ -113,7 +113,7 @@ export const BoxFillCalc: React.FC = () => {
                   className="font-mono-num min-h-[48px] rounded-xl border text-xs font-bold"
                   style={{
                     backgroundColor: awg === a ? 'var(--accent)' : 'var(--bg-surface-2)',
-                    color: awg === a ? '#0b0f14' : 'var(--text-secondary)',
+                    color: awg === a ? 'var(--on-accent)' : 'var(--text-secondary)',
                     borderColor: awg === a ? 'transparent' : 'var(--border-subtle)',
                   }}
                 >

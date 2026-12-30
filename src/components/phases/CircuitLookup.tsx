@@ -66,7 +66,7 @@ export const CircuitLookup: React.FC = () => {
             type="button"
             onClick={() => step(-1)}
             className="touch-btn touch-btn-secondary w-14 shrink-0"
-            aria-label="Circuit minus 1"
+            aria-label={UI_TEXT[lang].a11y.circuitMinus}
           >
             <Minus className="h-5 w-5" />
           </button>
@@ -109,7 +109,7 @@ export const CircuitLookup: React.FC = () => {
             type="button"
             onClick={() => step(1)}
             className="touch-btn touch-btn-secondary w-14 shrink-0"
-            aria-label="Circuit plus 1"
+            aria-label={UI_TEXT[lang].a11y.circuitPlus}
           >
             <Plus className="h-5 w-5" />
           </button>
@@ -127,7 +127,7 @@ export const CircuitLookup: React.FC = () => {
                 className="font-mono-num min-h-[40px] shrink-0 rounded-lg border px-3 text-xs font-bold transition-colors"
                 style={{
                   backgroundColor: active ? 'var(--accent)' : 'var(--bg-surface-2)',
-                  color: active ? '#0b0f14' : 'var(--text-secondary)',
+                  color: active ? 'var(--on-accent)' : 'var(--text-secondary)',
                   borderColor: active ? 'transparent' : 'var(--border-subtle)',
                 }}
               >

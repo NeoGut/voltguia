@@ -39,7 +39,7 @@ export const PrintViewModal: React.FC<Props> = ({ project, panel, onClose }) => 
               type="button"
               onClick={onClose}
               className="inline-flex h-[42px] w-[42px] items-center justify-center rounded-xl bg-gray-100 text-gray-700 hover:bg-gray-200"
-              aria-label="Close"
+              aria-label={lang === 'es' ? 'Cerrar' : 'Close'}
             >
               <X className="h-5 w-5" />
             </button>

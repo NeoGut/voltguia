@@ -252,7 +252,7 @@ export const ProjectDetail: React.FC<Props> = ({
               className="min-h-[44px] shrink-0 rounded-xl border px-3.5 text-xs font-bold"
               style={{
                 backgroundColor: isAct ? 'var(--accent)' : 'var(--bg-surface)',
-                color: isAct ? '#0b0f14' : 'var(--text-secondary)',
+                color: isAct ? 'var(--on-accent)' : 'var(--text-secondary)',
                 borderColor: isAct ? 'transparent' : 'var(--border-subtle)',
               }}
             >
@@ -373,7 +373,7 @@ export const ProjectDetail: React.FC<Props> = ({
                     setPhotoDataUrl(null);
                   }}
                   className="absolute right-2 top-2 flex h-9 w-9 items-center justify-center rounded-full bg-black/70 text-white"
-                  aria-label="Remove photo"
+                  aria-label={lang === 'es' ? 'Quitar foto' : 'Remove photo'}
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -476,7 +476,7 @@ export const ProjectDetail: React.FC<Props> = ({
                       className="min-h-[48px] rounded-xl border text-xs font-bold"
                       style={{
                         backgroundColor: draftPoles === p ? 'var(--accent)' : 'var(--bg-surface-2)',
-                        color: draftPoles === p ? '#0b0f14' : 'var(--text-secondary)',
+                        color: draftPoles === p ? 'var(--on-accent)' : 'var(--text-secondary)',
                         borderColor: 'transparent',
                       }}
                     >

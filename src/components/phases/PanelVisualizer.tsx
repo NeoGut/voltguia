@@ -202,7 +202,7 @@ export const PanelVisualizer: React.FC = () => {
                 className="font-mono-num min-h-[44px] rounded-lg border text-sm font-bold transition-colors"
                 style={{
                   backgroundColor: active ? 'var(--accent)' : 'var(--bg-surface-2)',
-                  color: active ? '#0b0f14' : 'var(--text-secondary)',
+                  color: active ? 'var(--on-accent)' : 'var(--text-secondary)',
                   borderColor: active ? 'transparent' : 'var(--border-subtle)',
                 }}
               >
@@ -315,7 +315,7 @@ export const PanelVisualizer: React.FC = () => {
                         className="min-h-[48px] rounded-xl border text-sm font-bold"
                         style={{
                           backgroundColor: draftPoles === p ? 'var(--accent)' : 'var(--bg-surface-2)',
-                          color: draftPoles === p ? '#0b0f14' : 'var(--text-secondary)',
+                          color: draftPoles === p ? 'var(--on-accent)' : 'var(--text-secondary)',
                           borderColor: draftPoles === p ? 'transparent' : 'var(--border-subtle)',
                         }}
                       >

@@ -187,8 +187,8 @@ export const DIY_GUIDES: DiyGuide[] = [
       {
         id: 'load_zone',
         x: 160,
-        y: 142,
-        r: 18,
+        y: 166,
+        r: 11,
         color: '#eab308',
         label: { es: 'Terminales LOAD (Cinta amarilla)', en: 'LOAD Terminals (Yellow Tape)' },
         role: { es: 'Salida PROTEGIDA hacia otros enchufes', en: 'PROTECTED feed to downstream outlets' },

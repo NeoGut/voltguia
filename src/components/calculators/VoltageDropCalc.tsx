@@ -1,20 +1,24 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowRight, CheckCircle2, AlertTriangle, XCircle } from 'lucide-react';
+import { AlertTriangle, ArrowRight, CheckCircle2, Info, XCircle } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { WIRE_SPECS } from '../../data/necTables';
-import { calcVoltageDrop } from '../../utils/calculations';
+import { calcVoltageDrop, sanitizeNumericInput } from '../../utils/calculations';
 
 const PRESET_VOLTAGES = [120, 208, 240, 277, 480];
 
 export const VoltageDropCalc: React.FC = () => {
   const { lang } = useApp();
-  const [voltage, setVoltage] = useState(120);
+  const [voltageStr, setVoltageStr] = useState('120');
   const [phase, setPhase] = useState<1 | 3>(1);
-  const [current, setCurrent] = useState(16);
-  const [distance, setDistance] = useState(100);
+  const [currentStr, setCurrentStr] = useState('16');
+  const [distanceStr, setDistanceStr] = useState('100');
   const [unit, setUnit] = useState<'ft' | 'm'>('ft');
   const [material, setMaterial] = useState<'cu' | 'al'>('cu');
   const [awg, setAwg] = useState('12');
+
+  const voltage = parseFloat(voltageStr) || 0;
+  const current = parseFloat(currentStr) || 0;
+  const distance = parseFloat(distanceStr) || 0;
 
   const res = useMemo(
     () => calcVoltageDrop({ voltage, phase, current, distance, unit, material, awg }),
@@ -22,6 +26,15 @@ export const VoltageDropCalc: React.FC = () => {
   );
 
   const statusMeta = {
+    invalid: {
+      bg: 'var(--info-soft)',
+      color: 'var(--info)',
+      icon: Info,
+      label:
+        lang === 'es'
+          ? 'Ingresa valores mayores a 0 (V, A y distancia)'
+          : 'Enter values greater than 0 (V, A & distance)',
+    },
     ok: {
       bg: 'var(--ok-soft)',
       color: 'var(--ok)',
@@ -53,10 +66,13 @@ export const VoltageDropCalc: React.FC = () => {
               {lang === 'es' ? 'Voltaje (V)' : 'Voltage (V)'}
             </label>
             <input
-              type="number"
+              id="vd-voltage-input"
+              type="text"
               inputMode="decimal"
-              value={voltage}
-              onChange={(e) => setVoltage(Math.max(0, Number(e.target.value)))}
+              min="0"
+              value={voltageStr}
+              onChange={(e) => setVoltageStr(sanitizeNumericInput(e.target.value, true))}
+              placeholder="120"
               className="touch-input font-mono-num font-bold"
             />
           </div>
@@ -65,10 +81,13 @@ export const VoltageDropCalc: React.FC = () => {
               {lang === 'es' ? 'Corriente (A)' : 'Current (A)'}
             </label>
             <input
-              type="number"
+              id="vd-current-input"
+              type="text"
               inputMode="decimal"
-              value={current}
-              onChange={(e) => setCurrent(Math.max(0, Number(e.target.value)))}
+              min="0"
+              value={currentStr}
+              onChange={(e) => setCurrentStr(sanitizeNumericInput(e.target.value, true))}
+              placeholder="16"
               className="touch-input font-mono-num font-bold"
             />
           </div>
@@ -81,14 +100,14 @@ export const VoltageDropCalc: React.FC = () => {
               key={v}
               type="button"
               onClick={() => {
-                setVoltage(v);
+                setVoltageStr(String(v));
                 if (v === 208 || v === 480) setPhase(3);
                 if (v === 120 || v === 240 || v === 277) setPhase(1);
               }}
               className="font-mono-num min-h-[40px] rounded-lg border px-3 text-xs font-bold"
               style={{
                 backgroundColor: voltage === v ? 'var(--accent)' : 'var(--bg-surface-2)',
-                color: voltage === v ? '#0b0f14' : 'var(--text-secondary)',
+                color: voltage === v ? 'var(--on-accent)' : 'var(--text-secondary)',
                 borderColor: voltage === v ? 'transparent' : 'var(--border-subtle)',
               }}
             >
@@ -152,10 +171,13 @@ export const VoltageDropCalc: React.FC = () => {
             </label>
             <div className="flex gap-2">
               <input
-                type="number"
+                id="vd-distance-input"
+                type="text"
                 inputMode="decimal"
-                value={distance}
-                onChange={(e) => setDistance(Math.max(0, Number(e.target.value)))}
+                min="0"
+                value={distanceStr}
+                onChange={(e) => setDistanceStr(sanitizeNumericInput(e.target.value, true))}
+                placeholder="100"
                 className="touch-input font-mono-num flex-1 font-bold"
               />
               <div className="grid grid-cols-2 gap-1 shrink-0">
@@ -167,7 +189,7 @@ export const VoltageDropCalc: React.FC = () => {
                     className="min-h-[48px] w-12 rounded-xl border text-xs font-bold uppercase"
                     style={{
                       backgroundColor: unit === u ? 'var(--accent)' : 'var(--bg-surface-2)',
-                      color: unit === u ? '#0b0f14' : 'var(--text-secondary)',
+                      color: unit === u ? 'var(--on-accent)' : 'var(--text-secondary)',
                       borderColor: unit === u ? 'transparent' : 'var(--border-subtle)',
                     }}
                   >
@@ -200,66 +222,78 @@ export const VoltageDropCalc: React.FC = () => {
       {/* Results with traffic light */}
       <div className="surface-card overflow-hidden">
         <div
-          className="flex items-center justify-between px-4 py-3.5"
+          className="flex items-center justify-between gap-2 px-4 py-3.5"
           style={{ backgroundColor: statusMeta.bg, color: statusMeta.color }}
         >
           <div className="flex items-center gap-2 font-bold text-sm">
             <Icon className="h-5 w-5 shrink-0" />
             <span>{statusMeta.label}</span>
           </div>
-          <span className="font-mono-num text-2xl font-black">
-            {res.dropPercent.toFixed(2)}%
-          </span>
+          {res.status !== 'invalid' && (
+            <span className="font-mono-num text-2xl font-black">
+              {res.dropPercent.toFixed(2)}%
+            </span>
+          )}
         </div>
 
         <div className="p-4 space-y-3">
-          <div className="grid grid-cols-3 gap-2">
-            <div className="surface-sub p-3 text-center">
-              <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                {lang === 'es' ? 'Caída' : 'Drop'}
-              </p>
-              <p className="font-mono-num mt-0.5 text-lg font-black" style={{ color: 'var(--text-primary)' }}>
-                {res.dropVolts.toFixed(2)}V
-              </p>
-            </div>
-            <div className="surface-sub p-3 text-center">
-              <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                {lang === 'es' ? 'Voltaje final' : 'End volts'}
-              </p>
-              <p className="font-mono-num mt-0.5 text-lg font-black" style={{ color: 'var(--text-primary)' }}>
-                {res.endVoltage.toFixed(1)}V
-              </p>
-            </div>
-            <div className="surface-sub p-3 text-center">
-              <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                {lang === 'es' ? 'Límite 3%' : '3% Limit'}
-              </p>
-              <p className="font-mono-num mt-0.5 text-lg font-black" style={{ color: 'var(--text-primary)' }}>
-                {(voltage * 0.03).toFixed(1)}V
-              </p>
-            </div>
-          </div>
-
-          {res.recommendedAwg && (
-            <div className="flex items-center justify-between gap-2 rounded-xl p-3" style={{ backgroundColor: 'var(--accent-soft)' }}>
-              <div className="text-xs leading-snug" style={{ color: 'var(--text-primary)' }}>
-                <span className="font-bold">
-                  {lang === 'es' ? 'Sugerencia NEC (≤ 3%): ' : 'NEC Suggestion (≤ 3%): '}
-                </span>
-                {lang === 'es'
-                  ? `Subir a calibre ${res.recommendedAwg} ${Number(res.recommendedAwg) >= 250 ? 'kcmil' : 'AWG'}.`
-                  : `Upsize to ${res.recommendedAwg} ${Number(res.recommendedAwg) >= 250 ? 'kcmil' : 'AWG'}.`}
+          {res.status === 'invalid' ? (
+            <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+              {lang === 'es'
+                ? 'Verifica que voltaje, corriente y distancia sean números positivos mayores a 0 para calcular la caída de tensión.'
+                : 'Make sure voltage, current, and distance are positive numbers greater than 0 to compute voltage drop.'}
+            </p>
+          ) : (
+            <>
+              <div className="grid grid-cols-3 gap-2">
+                <div className="surface-sub p-3 text-center">
+                  <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                    {lang === 'es' ? 'Caída' : 'Drop'}
+                  </p>
+                  <p className="font-mono-num mt-0.5 text-lg font-black" style={{ color: 'var(--text-primary)' }}>
+                    {res.dropVolts.toFixed(2)}V
+                  </p>
+                </div>
+                <div className="surface-sub p-3 text-center">
+                  <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                    {lang === 'es' ? 'Voltaje final' : 'End volts'}
+                  </p>
+                  <p className="font-mono-num mt-0.5 text-lg font-black" style={{ color: 'var(--text-primary)' }}>
+                    {res.endVoltage.toFixed(1)}V
+                  </p>
+                </div>
+                <div className="surface-sub p-3 text-center">
+                  <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                    {lang === 'es' ? 'Límite 3%' : '3% Limit'}
+                  </p>
+                  <p className="font-mono-num mt-0.5 text-lg font-black" style={{ color: 'var(--text-primary)' }}>
+                    {(voltage * 0.03).toFixed(1)}V
+                  </p>
+                </div>
               </div>
-              <button
-                type="button"
-                onClick={() => setAwg(res.recommendedAwg!)}
-                className="inline-flex min-h-[40px] shrink-0 items-center gap-1 rounded-lg px-3 text-xs font-bold"
-                style={{ backgroundColor: 'var(--accent)', color: '#0b0f14' }}
-              >
-                {res.recommendedAwg}
-                <ArrowRight className="h-3.5 w-3.5" />
-              </button>
-            </div>
+
+              {res.recommendedAwg && (
+                <div className="flex items-center justify-between gap-2 rounded-xl p-3" style={{ backgroundColor: 'var(--accent-soft)' }}>
+                  <div className="text-xs leading-snug" style={{ color: 'var(--text-primary)' }}>
+                    <span className="font-bold">
+                      {lang === 'es' ? 'Sugerencia NEC (≤ 3%): ' : 'NEC Suggestion (≤ 3%): '}
+                    </span>
+                    {lang === 'es'
+                      ? `Subir a calibre ${res.recommendedAwg} ${Number(res.recommendedAwg) >= 250 ? 'kcmil' : 'AWG'}.`
+                      : `Upsize to ${res.recommendedAwg} ${Number(res.recommendedAwg) >= 250 ? 'kcmil' : 'AWG'}.`}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setAwg(res.recommendedAwg!)}
+                    className="inline-flex min-h-[40px] shrink-0 items-center gap-1 rounded-lg px-3 text-xs font-bold"
+                    style={{ backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }}
+                  >
+                    {res.recommendedAwg}
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              )}
+            </>
           )}
 
           <p className="text-[11px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>

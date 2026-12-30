@@ -137,7 +137,7 @@ export const GuideDetail: React.FC<Props> = ({ guide, onBack }) => {
             <div key={idx} className="surface-sub flex gap-3 p-3.5">
               <span
                 className="font-mono-num flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-black"
-                style={{ backgroundColor: 'var(--accent)', color: '#0b0f14' }}
+                style={{ backgroundColor: 'var(--accent)', color: 'var(--on-accent)' }}
               >
                 {idx + 1}
               </span>
